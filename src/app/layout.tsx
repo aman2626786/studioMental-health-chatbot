@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'File Insights Chat',
-  description: 'Chat with your documents using AI',
+  title: 'Mental Health Support Chat',
+  description: 'An empathetic AI assistant to support you',
 };
 
 export default function RootLayout({
