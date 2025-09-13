@@ -3,32 +3,36 @@
 import { useState, useEffect, Dispatch, SetStateAction } from 'react';
 
 export function useLocalStorage<T>(key: string, initialValue: T): [T, Dispatch<SetStateAction<T>>] {
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    if (typeof window === 'undefined') {
-      return initialValue;
-    }
-    try {
-      const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
-    } catch (error) {
-      console.error(error);
-      return initialValue;
-    }
-  });
+  const [storedValue, setStoredValue] = useState<T>(initialValue);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (isMounted) {
+      try {
+        const item = window.localStorage.getItem(key);
+        setStoredValue(item ? JSON.parse(item) : initialValue);
+      } catch (error) {
+        console.error(error);
+        setStoredValue(initialValue);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMounted, key]);
+
+  useEffect(() => {
+    if (isMounted) {
       try {
         const valueToStore = JSON.stringify(storedValue);
-        // Only update if the value has actually changed
-        if (window.localStorage.getItem(key) !== valueToStore) {
-          window.localStorage.setItem(key, valueToStore);
-        }
+        window.localStorage.setItem(key, valueToStore);
       } catch (error) {
         console.error(error);
       }
     }
-  }, [key, storedValue]);
+  }, [key, storedValue, isMounted]);
 
   return [storedValue, setStoredValue];
 }
