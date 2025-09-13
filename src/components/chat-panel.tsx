@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import type { Message } from "@/lib/types";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Card, CardContent } from "./ui/card";
 import { ScrollArea } from "./ui/scroll-area";
 import { ChatMessage } from "./chat-message";
 import { LoaderCircle, Send, Bot } from "lucide-react";
@@ -13,13 +13,14 @@ import { Avatar, AvatarFallback } from "./ui/avatar";
 interface ChatPanelProps {
   messages: Message[];
   isPending: boolean;
-  onSendMessage: (question: string) => void;
+  onSendMessage: (formData: FormData) => void;
   disabled?: boolean;
 }
 
 export function ChatPanel({ messages, isPending, onSendMessage, disabled }: ChatPanelProps) {
   const [input, setInput] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     setTimeout(() => {
@@ -32,7 +33,9 @@ export function ChatPanel({ messages, isPending, onSendMessage, disabled }: Chat
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!input.trim()) return;
-    onSendMessage(input);
+    
+    const formData = new FormData(e.currentTarget);
+    onSendMessage(formData);
     setInput('');
   };
 
@@ -62,8 +65,13 @@ export function ChatPanel({ messages, isPending, onSendMessage, disabled }: Chat
             )}
           </div>
         </ScrollArea>
-        <form onSubmit={handleSubmit} className="flex items-start gap-4 pt-4 border-t">
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          className="flex items-start gap-4 pt-4 border-t"
+        >
           <Textarea
+            name="question"
             placeholder={disabled ? "Please wait..." : "Ask a question..."}
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -73,7 +81,7 @@ export function ChatPanel({ messages, isPending, onSendMessage, disabled }: Chat
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                handleSubmit(e as any);
+                formRef.current?.requestSubmit();
               }
             }}
           />

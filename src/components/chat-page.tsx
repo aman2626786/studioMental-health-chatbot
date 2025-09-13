@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, startTransition } from "react";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useToast } from "@/hooks/use-toast";
 import { getMentalHealthChatbotAnswer, type ActionState } from "@/lib/actions";
@@ -22,8 +22,11 @@ export default function ChatPage() {
     const newAssistantMessage: Message = state.answer
       ? { id: state.id!, role: 'assistant', content: state.answer }
       : { id: state.id!, role: 'assistant', content: state.error!, isError: true };
-
-    setMessages(prev => [...prev, newAssistantMessage]);
+    
+    const existingMessage = messages.find(m => m.id === state.id);
+    if (!existingMessage) {
+      setMessages(prev => [...prev, newAssistantMessage]);
+    }
 
     if (state.error) {
       toast({
@@ -32,19 +35,22 @@ export default function ChatPage() {
         description: state.error,
       });
     }
-  }, [state, setMessages, toast]);
+  }, [state, setMessages, toast, messages]);
 
-  const handleSendMessage = (question: string) => {
+  const handleSendMessage = (formData: FormData) => {
+    const question = formData.get('question') as string;
     if (!question.trim()) return;
     
     const newUserMessage: Message = { id: Date.now().toString(), role: 'user', content: question };
     const currentMessages = [...messages, newUserMessage];
     setMessages(currentMessages);
     
-    const formData = new FormData();
-    formData.append('messages', JSON.stringify(currentMessages));
-
-    formAction(formData);
+    const actionFormData = new FormData();
+    actionFormData.append('messages', JSON.stringify(currentMessages));
+    
+    startTransition(() => {
+        formAction(actionFormData);
+    });
   };
 
   return (
