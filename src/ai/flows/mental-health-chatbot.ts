@@ -57,15 +57,7 @@ Stress is a common human experience, but when it becomes chronic, it can negativ
 
 4. When to Seek Professional Help
 
-Stress is a natural part of life, especially during exams or high-pressure situations.
-1. If stress is chronic, overwhelming, and interferes with your daily life, it may be time to consult a professional. Therapists and counselors can provide personalized strategies and support for managing stress, anxiety, and related conditions.
-2. Also stress is a natural part of life, especially during exams or high-pressure situations.
-3. Practice deep breathing exercises to calm your nervous system.
-4. Maintain a consistent sleep schedule to improve your cognitive performance.
-5. Engage in regular physical activity like walking, yoga, or cycling.
-6. Eat balanced meals and avoid excessive caffeine or sugar.
-7. Use time management tools like planners or digital calendars to reduce overwhelm.
-8. Talk to a friend, teacher, or mental health professional when needed.
+If stress is chronic, overwhelming, and interferes with your daily life, it may be time to consult a professional. Therapists and counselors can provide personalized strategies and support for managing stress, anxiety, and related conditions.
 `;
 
 const prompt = ai.definePrompt({
