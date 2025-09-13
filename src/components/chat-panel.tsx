@@ -14,7 +14,7 @@ interface ChatPanelProps {
   messages: Message[];
   isPending: boolean;
   onSendMessage: (question: string) => void;
-  disabled: boolean;
+  disabled?: boolean;
 }
 
 export function ChatPanel({ messages, isPending, onSendMessage, disabled }: ChatPanelProps) {
@@ -38,10 +38,7 @@ export function ChatPanel({ messages, isPending, onSendMessage, disabled }: Chat
 
   return (
     <Card className="flex flex-col h-full">
-      <CardHeader>
-        <CardTitle className="font-headline">Chat</CardTitle>
-      </CardHeader>
-      <CardContent className="flex-grow flex flex-col gap-4 overflow-hidden">
+      <CardContent className="flex-grow flex flex-col gap-4 overflow-hidden pt-6">
         <ScrollArea className="flex-grow pr-4 -mr-4" ref={scrollAreaRef}>
           <div className="space-y-6">
             {messages.map((m) => (
@@ -59,7 +56,7 @@ export function ChatPanel({ messages, isPending, onSendMessage, disabled }: Chat
             {messages.length === 0 && !isPending && (
               <div className="text-center text-muted-foreground flex flex-col justify-center items-center h-full">
                 <div className="text-lg">
-                  {disabled ? 'Upload a file to begin the chat.' : 'Ask a question about your file to get started.'}
+                  {disabled ? 'Please wait...' : 'Ask a question to get started.'}
                 </div>
               </div>
             )}
@@ -67,7 +64,7 @@ export function ChatPanel({ messages, isPending, onSendMessage, disabled }: Chat
         </ScrollArea>
         <form onSubmit={handleSubmit} className="flex items-start gap-4 pt-4 border-t">
           <Textarea
-            placeholder={disabled ? "Please upload a file first" : "Ask a question..."}
+            placeholder={disabled ? "Please wait..." : "Ask a question..."}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={disabled || isPending}

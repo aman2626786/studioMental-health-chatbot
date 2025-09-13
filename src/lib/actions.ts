@@ -2,6 +2,8 @@
 
 import { generateContextAwareAnswer } from '@/ai/flows/generate-context-aware-answers';
 import { summarizeDocumentForConciseAnswers } from '@/ai/flows/summarize-document-for-concise-answers';
+import { mentalHealthChatbot } from '@/ai/flows/mental-health-chatbot';
+import { Message } from './types';
 
 export interface ActionState {
   answer?: string;
@@ -53,5 +55,29 @@ export async function getAiAnswer(
     console.error('AI action failed:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
     return { error: `Failed to get an answer from AI. ${errorMessage}`, id: messageId };
+  }
+}
+
+export async function getMentalHealthChatbotAnswer(
+  prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const messages = JSON.parse(formData.get('messages') as string) as Message[];
+  const messageId = Date.now().toString();
+
+  if (!messages || messages.length === 0) {
+    return { error: 'No messages provided.', id: messageId };
+  }
+
+  try {
+    const result = await mentalHealthChatbot({ messages });
+    if (!result || !result.answer) {
+      throw new Error('Chatbot failed to produce a result.');
+    }
+    return { answer: result.answer, id: messageId };
+  } catch (error) {
+    console.error('Mental health chatbot action failed:', error);
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+    return { error: `Failed to get an answer from the chatbot. ${errorMessage}`, id: messageId };
   }
 }
