@@ -107,12 +107,7 @@ ${stressManagementTechniques}
 
 ## Conversation History
 {{#each messages}}
-{{#if (eq role 'user')}}
-User: {{{content}}}
-{{/if}}
-{{#if (eq role 'assistant')}}
-AI: {{{content}}}
-{{/if}}
+{{role}}: {{{content}}}
 {{/each}}
 
 AI:`,
